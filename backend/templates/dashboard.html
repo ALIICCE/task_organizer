@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Mis tareas – Task Organizer{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between" style="margin-bottom: 1.5rem;">
+  <div>
+    <h1 style="font-size: 1.5rem;">📋 Mis tareas</h1>
+    <p class="text-muted mt-1">
+      Ordenadas por prioridad IA ·
+      <strong style="color: var(--text);">{{ tasks | length }}</strong> pendientes
+      {% if completed_count %} · {{ completed_count }} completadas{% endif %}
+    </p>
+  </div>
+</div>
+
+{% if tasks %}
+  {% for task in tasks %}
+    {% set urgency = task.urgency_label | default('Sin fecha') %}
+
+    {# Determinar color de badge según urgencia #}
+    {% if urgency in ['VENCIDA', 'Crítica'] %}
+      {% set badge_class = 'badge-danger' %}
+    {% elif urgency in ['Muy alta', 'Alta'] %}
+      {% set badge_class = 'badge-warning' %}
+    {% elif urgency in ['Media'] %}
+      {% set badge_class = 'badge-info' %}
+    {% else %}
+      {% set badge_class = 'badge-muted' %}
+    {% endif %}
+
+    <a href="{{ url_for('task_detail', task_id=task.id) }}" style="text-decoration: none; color: inherit;">
+      <div class="card">
+        <div class="flex items-center justify-between">
+          <div style="flex: 1; min-width: 0;">
+            <div class="flex items-center gap-1" style="flex-wrap: wrap; margin-bottom: 0.4rem;">
+              <span class="badge {{ badge_class }}">{{ urgency }}</span>
+              {% if task.difficulty and task.difficulty != 'desconocida' %}
+                <span class="badge badge-muted">{{ task.difficulty | capitalize }}</span>
+              {% endif %}
+              <span class="text-muted" style="font-size: 0.78rem;">{{ task.coursename }}</span>
+            </div>
+            <h3 style="font-size: 1rem; font-weight: 600;">{{ task.name }}</h3>
+          </div>
+
+          <div style="text-align: right; margin-left: 1rem; flex-shrink: 0;">
+            {% if task.days_remaining is not none %}
+              {% if task.days_remaining < 0 %}
+                <div style="color: var(--danger); font-weight: 700; font-size: 0.85rem;">Vencida</div>
+              {% elif task.days_remaining == 0 %}
+                <div style="color: var(--danger); font-weight: 700; font-size: 0.85rem;">Hoy</div>
+              {% elif task.days_remaining == 1 %}
+                <div style="color: var(--warning); font-weight: 700; font-size: 0.85rem;">Mañana</div>
+              {% else %}
+                <div style="font-size: 0.85rem; color: var(--text-muted);">{{ task.days_remaining }} días</div>
+              {% endif %}
+            {% else %}
+              <div style="font-size: 0.8rem; color: var(--text-muted);">Sin fecha</div>
+            {% endif %}
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem;">
+              Score: {{ task.priority_score }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </a>
+  {% endfor %}
+
+{% else %}
+  <div class="card" style="text-align: center; padding: 3rem;">
+    <div style="font-size: 3rem; margin-bottom: 1rem;">🎉</div>
+    <h2>¡Sin tareas pendientes!</h2>
+    <p class="text-muted mt-1">No tienes tareas activas en tus cursos de Moodle.</p>
+  </div>
+{% endif %}
+{% endblock %}

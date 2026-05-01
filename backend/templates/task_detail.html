@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}{{ task.name }} – Task Organizer{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('dashboard') }}" class="btn-link" style="display: inline-block; margin-bottom: 1.5rem;">
+  ← Volver al dashboard
+</a>
+
+{# ── Cabecera de la tarea ── #}
+<div class="card">
+  <div class="flex items-center gap-1" style="margin-bottom: 0.75rem; flex-wrap: wrap;">
+    <span class="badge badge-muted">{{ task.coursename }}</span>
+    {% if task.urgency_label %}
+      {% if task.urgency_label in ['VENCIDA', 'Crítica'] %}
+        <span class="badge badge-danger">{{ task.urgency_label }}</span>
+      {% elif task.urgency_label in ['Muy alta', 'Alta'] %}
+        <span class="badge badge-warning">{{ task.urgency_label }}</span>
+      {% else %}
+        <span class="badge badge-info">{{ task.urgency_label }}</span>
+      {% endif %}
+    {% endif %}
+    {% if task.difficulty and task.difficulty != 'desconocida' %}
+      <span class="badge badge-muted">Dificultad: {{ task.difficulty }}</span>
+    {% endif %}
+  </div>
+
+  <h1 style="font-size: 1.4rem; margin-bottom: 0.75rem;">{{ task.name }}</h1>
+
+  <div class="flex gap-2" style="flex-wrap: wrap;">
+    <span class="text-muted">
+      📅
+      {% if task.days_remaining is not none %}
+        {% if task.days_remaining < 0 %}
+          Vencida hace {{ task.days_remaining | abs }} días
+        {% elif task.days_remaining == 0 %}
+          Vence hoy
+        {% else %}
+          {{ task.days_remaining }} días restantes
+        {% endif %}
+      {% else %}
+        Sin fecha de entrega
+      {% endif %}
+    </span>
+    <span class="text-muted">🏆 Score IA: {{ task.priority_score }}</span>
+  </div>
+
+  {% if description_text %}
+    <div style="margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px solid var(--border);">
+      <h3 style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.5rem;">📝 Instrucciones</h3>
+      <p style="font-size: 0.95rem; white-space: pre-wrap;">{{ description_text[:800] }}{% if description_text | length > 800 %}…{% endif %}</p>
+    </div>
+  {% endif %}
+
+  {% if pdf_text %}
+    <div style="margin-top: 1rem; padding: 0.8rem 1rem; background: var(--surface2); border-radius: 8px;">
+      <span style="font-size: 0.8rem; color: var(--text-muted);">📄 PDF adjunto detectado y analizado</span>
+    </div>
+  {% endif %}
+</div>
+
+{# ── Clasificación IA ── #}
+<div class="card mt-2">
+  <h2 style="font-size: 1rem; margin-bottom: 0.75rem;">🤖 Clasificación IA</h2>
+  <div class="flex items-center gap-2" style="flex-wrap: wrap;">
+    <span style="font-size: 1.2rem; font-weight: 700; color: var(--accent-light);">
+      {{ classification.category | upper }}
+    </span>
+    <span class="text-muted">Confianza: {{ (classification.confidence * 100) | round(1) }}%</span>
+  </div>
+
+  {# Barra de confianza — porcentaje precalculado para evitar conflicto de | dentro de style="" #}
+{% set confidence_pct = (classification.confidence * 100) | round | int %}
+<div style="margin-top: 0.75rem; background: var(--surface2); border-radius: 20px; height: 6px; overflow: hidden;">
+  <div style="width: {{ confidence_pct }}%; height: 100%; background: var(--accent); border-radius: 20px; transition: width 0.6s ease;"></div>
+</div>
+
+  {% if keywords %}
+    <div style="margin-top: 0.75rem;">
+      <span class="text-muted" style="font-size: 0.8rem;">Palabras clave detectadas: </span>
+      {% for kw in keywords[:8] %}
+        <span class="badge badge-muted" style="margin-right: 0.25rem;">{{ kw }}</span>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+
+{# ── Recursos recomendados ── #}
+<div style="margin-top: 1.5rem;">
+  <h2 style="font-size: 1.1rem; margin-bottom: 1rem;">📚 Recursos recomendados</h2>
+
+  {% for resource in resources %}
+    <a href="{{ resource.url }}" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">
+      <div class="card" style="padding: 1rem 1.2rem;">
+        <div class="flex items-center gap-2">
+          <span style="font-size: 1.5rem;">{{ resource.icono }}</span>
+          <div>
+            <div style="font-weight: 600; font-size: 0.95rem;">{{ resource.titulo }}</div>
+            <div class="text-muted" style="font-size: 0.82rem; margin-top: 0.15rem;">{{ resource.descripcion }}</div>
+            <span class="badge badge-muted" style="margin-top: 0.4rem;">{{ resource.tipo }}</span>
+          </div>
+        </div>
+      </div>
+    </a>
+  {% endfor %}
+</div>
+
+{# ── Marcar como completada ── #}
+<div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+  <form method="POST" action="{{ url_for('mark_done', task_id=task.id) }}">
+    <button type="submit" class="btn btn-success">
+      ✅ Marcar como completada
+    </button>
+  </form>
+</div>
+{% endblock %}

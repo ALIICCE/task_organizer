@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Task Organizer IA{% endblock %}</title>
+  <style>
+    /* ── Reset & Variables ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #242736;
+      --border: #2e3148;
+      --accent: #6c63ff;
+      --accent-light: #8b83ff;
+      --text: #e2e4f0;
+      --text-muted: #8b8fa8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── Navbar ── */
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-brand {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent-light);
+      text-decoration: none;
+    }
+    .nav-user { display: flex; align-items: center; gap: 1rem; }
+    .nav-user span { color: var(--text-muted); font-size: 0.9rem; }
+    .btn-link {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 0.35rem 0.85rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn-link:hover { border-color: var(--accent); color: var(--accent-light); }
+
+    /* ── Main container ── */
+    main { max-width: 1000px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+    /* ── Alerts (flash messages) ── */
+    .alerts { margin-bottom: 1.5rem; }
+    .alert {
+      padding: 0.8rem 1.2rem;
+      border-radius: var(--radius);
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+    .alert-error   { background: #3b1212; border: 1px solid var(--danger); }
+    .alert-success { background: #0d2b18; border: 1px solid var(--success); }
+    .alert-warning { background: #2b2010; border: 1px solid var(--warning); }
+    .alert-info    { background: #131a35; border: 1px solid var(--accent); }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: var(--accent); }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-block;
+      padding: 0.6rem 1.4rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary  { background: var(--accent); color: #fff; }
+    .btn-primary:hover { opacity: 0.85; }
+    .btn-success  { background: var(--success); color: #fff; }
+    .btn-outline  {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { border-color: var(--accent); }
+
+    /* ── Badge de prioridad / urgencia ── */
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-danger  { background: #3b1212; color: var(--danger); }
+    .badge-warning { background: #2b2010; color: var(--warning); }
+    .badge-success { background: #0d2b18; color: var(--success); }
+    .badge-info    { background: #131a35; color: var(--accent-light); }
+    .badge-muted   { background: var(--surface2); color: var(--text-muted); }
+
+    /* ── Utilities ── */
+    .text-muted { color: var(--text-muted); font-size: 0.85rem; }
+    .flex       { display: flex; }
+    .gap-1      { gap: 0.5rem; }
+    .gap-2      { gap: 1rem; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .mt-1 { margin-top: 0.5rem; }
+    .mt-2 { margin-top: 1rem; }
+    .mt-3 { margin-top: 1.5rem; }
+  </style>
+</head>
+<body>
+  {% if session.moodle_token %}
+  <nav>
+    <a href="{{ url_for('dashboard') }}" class="nav-brand">🧠 Task Organizer IA</a>
+    <div class="nav-user">
+      <span>{{ session.user_name }}</span>
+      <a href="{{ url_for('logout') }}" class="btn-link">Cerrar sesión</a>
+    </div>
+  </nav>
+  {% endif %}
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="alerts">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
